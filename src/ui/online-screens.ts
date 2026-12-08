@@ -1,3 +1,4 @@
+import { dateLocale, tx } from '../i18n/index.ts';
 import { CHALLENGES, DAILY_DAYS } from '../data/challenges.ts';
 import { SHIPS } from '../data/ships.ts';
 import { dailyOptions, dailyRule } from '../sim/daily.ts';
@@ -38,7 +39,7 @@ function online(): Promise<OnlineApi> {
 import type { Menu } from './menu.ts';
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-const fmt = (n: number) => Math.floor(n).toLocaleString('de-DE');
+const fmt = (n: number) => Math.floor(n).toLocaleString(dateLocale());
 
 export interface OnlineHooks {
   /** scored: gewerteter Versuch des Tages, sonst Übungsrunde */
@@ -305,7 +306,7 @@ export class OnlineScreens {
     const rule = dailyRule(day);
     const used = this.dailyUsed(day);
     const shipName = SHIPS[opts.startShip ?? 'treidelkahn']?.name ?? 'Treidelkahn';
-    const dateText = new Date(day + 'T12:00:00Z').toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' });
+    const dateText = new Date(day + 'T12:00:00Z').toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
     let resultText = '';
     if (result) {
       resultText = `<p>Dein Vermögen nach ${DAILY_DAYS} Tagen: Kasse, Schiffe, Kontore, Betriebe und Ladung zum Marktwert.`;
@@ -321,7 +322,10 @@ export class OnlineScreens {
       ${
         result
           ? resultText
-          : `<p>Heute starten alle in <b>${esc(this.townName(opts.startTown))}</b> mit einem ${esc(shipName)} und <b>${fmt(opts.money ?? 0)} Taler</b>, im Jahr ${opts.startYear ?? 1}. Markt, Wetter, Ereignisse und Konkurrenz sind für alle gleich. Nach ${DAILY_DAYS} Spieltagen zählt das Vermögen.</p>`
+          : tx(
+              `<p>Heute starten alle in <b>${esc(this.townName(opts.startTown))}</b> mit einem ${esc(shipName)} und <b>${fmt(opts.money ?? 0)} Taler</b>, im Jahr ${opts.startYear ?? 1}. Markt, Wetter, Ereignisse und Konkurrenz sind für alle gleich. Nach ${DAILY_DAYS} Spieltagen zählt das Vermögen.</p>`,
+              `<p>Today everyone starts in <b>${esc(this.townName(opts.startTown))}</b> with a <span>${esc(shipName)}</span> and <b>${fmt(opts.money ?? 0)} Taler</b>, in year ${opts.startYear ?? 1}. Market, weather, events and competition are the same for everyone. After ${DAILY_DAYS} game days, net worth counts.</p>`,
+            )
       }
       <p><b>Tagesregel: ${esc(rule.name)}.</b> ${esc(rule.text)}</p>
       <p class="fine">${
@@ -577,7 +581,7 @@ export class OnlineScreens {
     }
     const season = info.season;
     const seasonLine = season
-      ? `<p class="league-season">Saison ${season.id} · endet in ${remainingText(Date.parse(season.endsAt) - now.getTime())} (${new Date(season.endsAt).toLocaleString('de-DE', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}). Dann kommen die drei Reichsten in die Ruhmeshalle und alle beginnen neu.</p>`
+      ? `<p class="league-season">Saison ${season.id} · endet in ${remainingText(Date.parse(season.endsAt) - now.getTime())} (${new Date(season.endsAt).toLocaleString(dateLocale(), { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })}). Dann kommen die drei Reichsten in die Ruhmeshalle und alle beginnen neu.</p>`
       : '';
     const events = info.events
       .filter((e) => isEventActive(e, now))
@@ -687,7 +691,7 @@ export class OnlineScreens {
     const slots = Array.from({ length: SLOT_COUNT }, (_, i) => i + 1)
       .map((n) => {
         const s = a.slots.find((x) => x.slot === n);
-        return `<div class="cloud-slot"><span>Platz ${n}<small>${s ? `${esc(s.name)} · ${new Date(s.updatedAt).toLocaleString('de-DE')}` : 'leer'}</small></span>
+        return `<div class="cloud-slot"><span>Platz ${n}<small>${s ? `${esc(s.name)} · ${new Date(s.updatedAt).toLocaleString(dateLocale())}` : 'leer'}</small></span>
           <button class="btn small" data-menu="cloudSave" data-id="${n}" ${save && a.reachable ? '' : 'disabled'}>Speichern</button>
           <button class="btn small" data-menu="cloudLoad" data-id="${n}" ${s ? '' : 'disabled'}>Laden</button></div>`;
       })
@@ -720,7 +724,7 @@ export class OnlineScreens {
     const count = ACHIEVEMENTS.filter((a) => have[a.id]).length;
     const list = ACHIEVEMENTS.map((a) => {
       const when = have[a.id];
-      return `<li class="${when ? 'done' : ''}"><b>${esc(a.title)}</b><small>${esc(a.text)}${when ? ` · ${new Date(when).toLocaleDateString('de-DE')}` : ''}</small></li>`;
+      return `<li class="${when ? 'done' : ''}"><b>${esc(a.title)}</b><small>${esc(a.text)}${when ? ` · ${new Date(when).toLocaleDateString(dateLocale())}` : ''}</small></li>`;
     }).join('');
     const ch = CHALLENGES.map((c) => `<li class="${done[c.id] !== undefined ? 'done' : ''}"><b>${esc(c.title)}</b><small>${done[c.id] !== undefined ? `bestanden in ${done[c.id]} Tagen` : 'offen'}</small></li>`).join('');
     this.menu.show(`

@@ -1,5 +1,6 @@
 import '@fontsource-variable/source-serif-4/wght.css';
 import './style.css';
+import { installTranslator } from './i18n/index.ts';
 import * as THREE from 'three';
 import { CHAPTERS, chapterForSave, type Chapter } from './data/campaign.ts';
 import { CHALLENGES, DAILY_DAYS } from './data/challenges.ts';
@@ -74,6 +75,9 @@ import { loadJson, migrateLegacyStorage, saveJson, storageKey } from './ui/stora
 
 /** Spielstunden pro echter Sekunde bei Tempo 1 */
 const HOURS_PER_SECOND = 3;
+
+// Alle Texte entstehen auf Deutsch und werden erst beim Anzeigen übersetzt (Standard: Englisch)
+installTranslator();
 
 // Spielstände und Einstellungen aus der Zeit vor der Umbenennung (flussreich.*) einmal übernehmen
 migrateLegacyStorage();
@@ -1084,13 +1088,19 @@ function syncEstates(): void {
   estates.sync(info);
 }
 
+const labelHtml = new WeakMap<HTMLElement, string>();
+
 function syncTowns(): void {
   for (const def of MAP.towns) {
     const t = state.towns[def.id];
     townViews.get(def.id)!.setPopulation(t.population);
     const label = townLabels.get(def.id)!;
     const html = `${def.name}<small>${LEVELS[levelOf(t.population)].name}</small>`;
-    if (label.innerHTML !== html) label.innerHTML = html;
+    // nicht mit innerHTML vergleichen: das ist nach der Übersetzung englisch und wäre jedes Mal anders
+    if (labelHtml.get(label) !== html) {
+      labelHtml.set(label, html);
+      label.innerHTML = html;
+    }
   }
 }
 

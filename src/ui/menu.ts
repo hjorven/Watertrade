@@ -2,6 +2,7 @@ import { CHAPTERS, type Chapter } from '../data/campaign.ts';
 import { CHALLENGES } from '../data/challenges.ts';
 import { MAX_SEED } from '../data/maps/random.ts';
 import { brandMark } from './icons.ts';
+import { dateLocale, getLang, setLang } from '../i18n/index.ts';
 
 export interface SlotInfo {
   slot: string; // 'auto' | '1' | '2' | '3'
@@ -55,6 +56,12 @@ export interface MenuInfo {
 }
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+/** Sprachwahl; bleibt in beiden Sprachen gleich lesbar und wird nicht übersetzt */
+const langToggle = () =>
+  `<button class="link lang-toggle" data-menu="lang" translate="no" aria-label="Language / Sprache">${
+    getLang() === 'en' ? '<b>English</b> / Deutsch' : 'English / <b>Deutsch</b>'
+  }</button>`;
 
 /** Zufälliger Startwert für eine neue Karte */
 const randomSeed = () => 1 + Math.floor(Math.random() * MAX_SEED);
@@ -144,6 +151,11 @@ export class Menu {
           break;
         case 'loadlist':
           this.showLoad();
+          break;
+        case 'lang':
+          setLang(getLang() === 'en' ? 'de' : 'en');
+          if (this.info().inGame) this.showGameMenu();
+          else this.showMain();
           break;
         case 'tilt':
           this.actions.setTiltShift(!this.info().tiltShift);
@@ -249,7 +261,7 @@ export class Menu {
         <button class="btn wide" data-menu="league">Handelsliga<small>Live mit allen Spielern auf einem gemeinsamen Markt</small></button>
         ${info.slots.some((s) => s.slot !== 'auto') ? `<button class="btn wide" data-menu="loadlist">Spielstand laden</button>` : ''}
       </div>
-      <p class="fine"><button class="link" data-menu="achievements">Erfolge</button> · <button class="link" data-menu="account">Konto und Cloud</button> · <button class="link" data-menu="tilt">Tilt-Shift-Effekt: ${info.tiltShift ? 'an' : 'aus'}</button> · <button class="link" data-menu="soundDialog">Ton</button></p>`);
+      <p class="fine"><button class="link" data-menu="achievements">Erfolge</button> · <button class="link" data-menu="account">Konto und Cloud</button> · <button class="link" data-menu="tilt">Tilt-Shift-Effekt: ${info.tiltShift ? 'an' : 'aus'}</button> · <button class="link" data-menu="soundDialog">Ton</button> · ${langToggle()}</p>`);
   }
 
   showCampaign(): void {
@@ -396,7 +408,7 @@ export class Menu {
         <button class="btn wide" data-menu="leave">Hauptmenü</button>
       </div>
       <p class="fine"><button class="link" data-menu="achievements">Erfolge</button> · <button class="link" data-menu="account">Konto und Cloud-Speicher</button></p>
-      <p class="fine">Das Spiel speichert außerdem jeden Tag automatisch. <button class="link" data-menu="tilt">Tilt-Shift: ${info.tiltShift ? 'an' : 'aus'}</button> · <button class="link" data-menu="soundDialog">Ton</button></p>`);
+      <p class="fine">Das Spiel speichert außerdem jeden Tag automatisch. <button class="link" data-menu="tilt">Tilt-Shift: ${info.tiltShift ? 'an' : 'aus'}</button> · <button class="link" data-menu="soundDialog">Ton</button> · ${langToggle()}</p>`);
   }
 
   showLoad(): void {
@@ -404,7 +416,7 @@ export class Menu {
     const list = info.slots
       .map(
         (s) => `<button class="btn wide" data-menu="load" data-id="${s.slot}">${esc(s.label)}<small>${esc(s.summary ?? '')}${
-          s.savedAt ? ` · ${new Date(s.savedAt).toLocaleString('de-DE')}` : ''
+          s.savedAt ? ` · ${new Date(s.savedAt).toLocaleString(dateLocale())}` : ''
         }</small></button>`,
       )
       .join('');

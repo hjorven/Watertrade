@@ -1,3 +1,4 @@
+import { tx } from '../i18n/index.ts';
 import { GOOD_BY_ID } from '../data/goods.ts';
 import type { MapDef } from '../data/maps/valley.ts';
 import { RIVAL_BY_ID } from '../data/rivals.ts';
@@ -51,7 +52,10 @@ function houseCard(state: GameState, map: MapDef, r: RivalState): string {
   const p = pactWith(state, r.id);
   let pact: string;
   if (p) {
-    pact = `<p class="note">Abkommen bis Tag ${p.until}: Du lässt <b>${goodName(p.playerGood)}</b> in Ruhe (verkauft seitdem ${Math.floor(pactUsed(state, p))} von ${PACT_TOLERANCE} t Restposten), sie lassen <b>${goodName(p.houseGood)}</b> in Ruhe.</p>
+    pact = `<p class="note">${tx(
+      `Abkommen bis Tag ${p.until}: Du lässt <b>${goodName(p.playerGood)}</b> in Ruhe (verkauft seitdem ${Math.floor(pactUsed(state, p))} von ${PACT_TOLERANCE} t Restposten), sie lassen <b>${goodName(p.houseGood)}</b> in Ruhe.`,
+      `Agreement until day ${p.until}: you leave <b>${goodName(p.playerGood)}</b> alone (sold since: ${Math.floor(pactUsed(state, p))} of ${PACT_TOLERANCE} t of leftover stock), they leave <b>${goodName(p.houseGood)}</b> alone.`,
+    )}</p>
       <div class="row-btns"><button class="btn" data-act="cmd" data-cmd="pactEnd" data-house="${r.id}">Abkommen kündigen</button></div>`;
   } else {
     const offer = suggestedPact(state, r.id);

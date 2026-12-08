@@ -45,8 +45,9 @@ function compile([de, en]: Entry): Compiled | null {
 /** Deutsche Zahlschreibweise (1.234,5) in englische (1,234.5) */
 export function englishNumbers(text: string): string {
   return text
-    .replace(/(?<![\d.,])\d{1,3}(?:\.\d{3})+(?:,\d+)?(?![\d.,]*\d)/g, (n) => n.replace(/\./g, '\u0000').replace(',', '.').replace(/\u0000/g, ','))
-    .replace(/(?<![\d.,])(\d+),(\d+)(?![\d.,]*\d)/g, '$1.$2')
+    .replace(/(?<![\d.,])\d{1,3}(?:\.\d{3})+(?:,\d+)?(?![\d.,]*\d)|(?<![\d.,])\d+,\d+(?![\d.,]*\d)/g, (n) =>
+      n.replace(/[.,]/g, (c) => (c === '.' ? ',' : '.')),
+    )
     .replace(/(\d) %/g, '$1%');
 }
 

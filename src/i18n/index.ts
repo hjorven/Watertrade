@@ -102,13 +102,24 @@ function walk(root: Node): void {
   }
 }
 
+const DESCRIPTION = {
+  en: 'Watertrade: a trading and building game in the browser. Run a trading house on a great river system.',
+  de: 'Watertrade: Handels- und Aufbauspiel im Browser. Führe ein Handelshaus an einem großen Flusssystem.',
+};
+
+/** Sprache des Dokuments und Beschreibung für Suchmaschinen */
+function applyDocument(): void {
+  document.documentElement.lang = lang;
+  document.querySelector('meta[name="description"]')?.setAttribute('content', DESCRIPTION[lang]);
+}
+
 let installed = false;
 
 /** Übersetzt alles, was im Dokument erscheint, und hält es bei jeder Änderung aktuell */
 export function installTranslator(): void {
   if (installed || typeof document === 'undefined') return;
   installed = true;
-  document.documentElement.lang = lang;
+  applyDocument();
   const observer = new MutationObserver((records) => {
     for (const r of records) {
       if (r.type === 'characterData') doText(r.target as Text);
@@ -135,7 +146,7 @@ export function setLang(next: Lang): void {
     // Sprache gilt dann nur bis zum Neuladen
   }
   if (typeof document !== 'undefined') {
-    document.documentElement.lang = next;
+    applyDocument();
     if (installed) walk(document.documentElement);
   }
   listeners.forEach((fn) => fn(next));
